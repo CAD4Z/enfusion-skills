@@ -51,6 +51,8 @@ The **Runtime** axis reviews against the catalogued DayZ failure modes. Those ca
 | `dayz-scripting` | `reference/modded-classes.md` | broken `super` chains, load-order assumptions on modded constants |
 | `dayz-scripting` | `reference/code-style.md` | localization — user-facing strings behind `#STR_` keys |
 
+The wire has a catalogue of its own, kept in this skill because only this review reads it — `reference/network-pitfalls.md` beside this file: oversize repeating messages, identity strings on streams, events on non-guaranteed sends, unmasked packed fields, broadcasts, whole-collection answers, entity state sent by RPC, RPCs sent before the other side is ready. It applies when the scope sends or reads anything over the wire: `ScriptRPC`, `OnRPC`, `RPCSingleParam`, a packet codec, net-synced variables.
+
 Two rules bind the baseline:
 
 - **The project overrides.** A documented project convention wins; where it endorses something a catalogue would flag, suppress it.
@@ -72,7 +74,8 @@ Every brief carries these **house rules** verbatim:
 
 - The scope command and commit list.
 - The catalogue table from step 4, and the two binding rules under it.
-- The brief: "Your first two actions are to call the Skill tool twice, for `dayz-scripting` and `dayz-ui`, then read the four catalogue files named in the table — they are your baseline. Report every catalogued failure mode the change reaches, and any other way this code misbehaves at run time. Name the entry, quote the hunk, and give the symptom and the path that reaches it. Where you need to confirm what an engine symbol actually does, call the Skill tool with `dayz-lookup` rather than assuming. Under 400 words."
+- When the scope touches the wire, the absolute path of this skill's `reference/network-pitfalls.md`.
+- The brief: "Your first two actions are to call the Skill tool twice, for `dayz-scripting` and `dayz-ui`, then read the four catalogue files named in the table, and the network catalogue if this brief gives its path — they are your baseline. Report every catalogued failure mode the change reaches, and any other way this code misbehaves at run time. Name the entry, quote the hunk, and give the symptom and the path that reaches it. Where you need to confirm what an engine symbol actually does, call the Skill tool with `dayz-lookup` rather than assuming. Under 400 words."
 
 **Spec sub-agent** — include:
 
@@ -94,7 +97,7 @@ Close with:
 
 - One line per axis: how many findings, and the worst one within that axis. No single winner across axes — that is the reranking the separation exists to prevent.
 - A verdict: can this be committed as it stands, or is something blocking.
-- Where one error pattern recurs across findings, recommend adding it to `dayz-scripting` or `dayz-ui`. Those skills are the only memory this review has.
+- Where one error pattern recurs across findings, recommend adding it to `dayz-scripting`, `dayz-ui`, or this skill's network catalogue. Those are the only memory this review has.
 
 ## Why three axes
 

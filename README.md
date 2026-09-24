@@ -5,7 +5,7 @@
 
 <div align="center">
     <img src="https://img.shields.io/github/issues/CAD4Z/enfusion-skills?style=for-the-badge" alt="open issues" />
-    <img src="https://img.shields.io/badge/version-0.3.2-blue?style=for-the-badge" alt="version" />
+    <img src="https://img.shields.io/badge/version-0.4.0-blue?style=for-the-badge" alt="version" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-red?style=for-the-badge" alt="license" /></a>
 </div>
 
@@ -45,7 +45,7 @@ Reachable by the model or by you. Rich trigger phrasing in the description, so a
 
 Run on request. Claude Code holds this with `disable-model-invocation: true`; Codex with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, the same shape its own `review-agent` skill uses.
 
-- **[dayz-review](./skills/dayz-review/SKILL.md)** — three-axis review of a change: **Standards** (does it follow the project's documented conventions?), **Runtime** (will it behave in game — pairing, lifecycle, client/server, packed paths?), and **Spec** (does it do what was asked?), run as three parallel sub-agents and reported side by side.
+- **[dayz-review](./skills/dayz-review/SKILL.md)** — three-axis review of a change: **Standards** (does it follow the project's documented conventions?), **Runtime** (will it behave in game — pairing, lifecycle, client/server, packed paths, what a message costs on the wire?), and **Spec** (does it do what was asked?), run as three parallel sub-agents and reported side by side.
 
 ## References
 
@@ -90,7 +90,7 @@ Without `P:`, the lookup still answers from the local references and flags the a
 │   ├── dayz-scripting/     SKILL.md + agents/openai.yaml + reference/
 │   ├── dayz-ui/            SKILL.md + agents/openai.yaml + reference/
 │   ├── dayz-lookup/        SKILL.md + agents/openai.yaml + references/ (80 files)
-│   └── dayz-review/        SKILL.md + agents/openai.yaml
+│   └── dayz-review/        SKILL.md + agents/openai.yaml + reference/
 ├── scripts/
 │   └── fix_paa_alpha.cmd
 ├── AGENTS.md

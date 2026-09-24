@@ -493,20 +493,20 @@ class GoodHud
 
 ```c
 // bad — the only strong reference dies with the builder
-protected void BuildCross(Row row)
+protected void BuildRemoveButton(ListRow row)
 {
-    CAD_UIButton cross = new CAD_UIButton();
-    cross.Init(row.GetRoot(), CAD_UIButtonVariant.BARE);
+    MyButton remove = new MyButton();
+    remove.Init(row.GetRoot());
 }
 
 // good — an owning array, cleared where the rows are dropped
-protected ref array<ref CAD_UIButton> m_RowButtons = {};
+protected ref array<ref MyButton> m_RowButtons = {};
 
-protected void BuildCross(Row row)
+protected void BuildRemoveButton(ListRow row)
 {
-    CAD_UIButton cross = new CAD_UIButton();
-    cross.Init(row.GetRoot(), CAD_UIButtonVariant.BARE);
-    m_RowButtons.Insert(cross);
+    MyButton remove = new MyButton();
+    remove.Init(row.GetRoot());
+    m_RowButtons.Insert(remove);
 }
 ```
 
@@ -523,11 +523,11 @@ Clear the array where the widgets it owns are unlinked and nowhere else: earlier
 **Safe pattern:** every child that must fade with the root carries `inheritalpha 1` in the layout — on the children, not on the root, whose alpha is the one being written.
 
 ```
-FrameWidgetClass PlaceMarker {
- ImageWidgetClass MarkerPlate {
+FrameWidgetClass Notification {
+ ImageWidgetClass Background {
   inheritalpha 1
  }
- ImageWidgetClass MarkerGlyph {
+ TextWidgetClass Message {
   inheritalpha 1
  }
 }
