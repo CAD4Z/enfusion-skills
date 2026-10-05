@@ -1,0 +1,26 @@
+name: Check
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # What a public repository of general skills must not hold.
+      - run: node scripts/check-text.mjs
+
+      # Every skill reaches the npx skills installer; the plugin manifests are validated by the
+      # pre-commit hook, where the claude CLI is.
+      - run: node scripts/check-routes.mjs

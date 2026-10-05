@@ -275,7 +275,7 @@ Examples: `modded class PlayerBase`, `modded class MissionGameplay`, `modded cla
 - You want to keep your entity clearly separate from vanilla (e.g., a custom item, a custom UI window).
 - You don't need to intercept `new Bar()` — you control where `Foo` is created.
 
-Examples: `class CustomMarker: Marker`, `class HudPanel: ScriptedWidgetEventHandler`.
+Examples: `class MyItem: ItemBase`, `class HudPanel: ScriptedWidgetEventHandler`.
 
 ### Comparison
 
@@ -291,16 +291,16 @@ Examples: `class CustomMarker: Marker`, `class HudPanel: ScriptedWidgetEventHand
 
 ```c
 // bad — modded for a new conceptually separate class
-modded class Marker
+modded class ItemBase
 {
-    // I want my own custom marker, but through modded every marker in the game becomes mine
-    // That's not what's needed — other markers should stay original
+    // I want my own custom item, but through modded every item in the game becomes mine
+    // That's not what's needed — other items should stay original
 }
 
 // good — inheritance for a new class
-class CustomMarker: Marker
+class MyItem: ItemBase
 {
-    // Only my markers, originals stay as they were
+    // Only my item, the others stay as they were
 }
 ```
 

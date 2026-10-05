@@ -582,23 +582,23 @@ class Counter
 Constructor parameters can have default values:
 
 ```c
-class Marker
+class Notification
 {
-    string m_Label;
+    string m_Text;
     int m_Color;
 
-    void Marker(string label = "", int color = 0xFFFFFFFF)
+    void Notification(string text = "", int color = 0xFFFFFFFF)
     {
-        m_Label = label;
+        m_Text = text;
         m_Color = color;
     }
 }
 
 void Test()
 {
-    Marker a = new Marker();                  // defaults: "", 0xFFFFFFFF
-    Marker b = new Marker("Home");            // label = "Home", color = default
-    Marker c = new Marker("Spawn", 0xFF0000FF); // both explicit
+    Notification a = new Notification();                       // defaults: "", 0xFFFFFFFF
+    Notification b = new Notification("Server restart");       // text = "Server restart", color = default
+    Notification c = new Notification("Low fuel", 0xFF0000FF); // both explicit
 }
 ```
 

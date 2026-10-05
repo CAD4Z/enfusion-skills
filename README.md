@@ -92,7 +92,11 @@ Without `P:`, the lookup still answers from the local references and flags the a
 │   ├── dayz-lookup/        SKILL.md + agents/openai.yaml + references/ (80 files)
 │   └── dayz-review/        SKILL.md + agents/openai.yaml + reference/
 ├── scripts/
+│   ├── check-routes.mjs    both install routes list every skill
+│   ├── check-text.mjs      what a public repository must not hold
 │   └── fix_paa_alpha.cmd
+├── .githooks/pre-commit    the checks before a commit; git config core.hooksPath .githooks
+├── .github/workflows/      the same checks in CI
 ├── AGENTS.md
 ├── CLAUDE.md
 └── LICENSE

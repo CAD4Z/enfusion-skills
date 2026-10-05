@@ -124,16 +124,16 @@ Anim Find(int id)
 
 | Category | Style | Example |
 |----------|-------|---------|
-| Classes, structs | `PascalCase` | `AnimBuilder`, `CompassMarker` |
+| Classes, structs | `PascalCase` | `AnimBuilder`, `KillFeedEntry` |
 | Methods, functions | `PascalCase` | `GetRoot`, `CancelAllAnims` |
 | Private/protected fields | `m_PascalCase` | `m_Root`, `m_AnimHandles`, `m_OwnsRoot` |
 | Static fields | `s_PascalCase` | `s_Instance`, `s_TickBuffer` |
 | Public fields | `PascalCase` | `WorldPos`, `MaxItems` |
-| Widget fields (auto-bind by `name=` from `.layout`) | `PascalCase` | `CpBg`, `TitleLabel`, `SubmitButton` |
+| Widget fields (auto-bind by `name=` from `.layout`) | `PascalCase` | `HeaderBg`, `TitleLabel`, `SubmitButton` |
 | Parameters, local variables | `camelCase` | `int count`, `Widget parent`, `float angleDelta` |
 | Enum type | `PascalCase` | `AnimProperty` |
 | Enum values | `UPPER_SNAKE_CASE` | `AnimProperty.ALPHA` |
-| Global/module constants | `UPPER_SNAKE_CASE` | `COMPASS_FADE_END_PX` |
+| Global/module constants | `UPPER_SNAKE_CASE` | `MAX_FEED_ROWS` |
 
 **The `m_` prefix** applies only to private and protected fields of classes. After the prefix — PascalCase: `m_Subs`, `m_AnimHandles`, `m_TickBuffer`.
 
@@ -141,7 +141,7 @@ Anim Find(int id)
 
 **Widget fields** are named to match the `name=` of the corresponding widget in the `.layout` file — auto-bind resolves them by name through reflection. Both the field and the `name=` are written in `PascalCase`.
 
-**Module prefix** — if the project adopts a module prefix (e.g., `UIB_` for UIBeans), it applies to classes, enum types, global/module constants, and optionally to public API names. This is a project-level decision, not a universal rule. Within a project, follow the adopted scheme.
+**Module prefix** — if the project adopts a module prefix (e.g., `HUD_` for a HUD module), it applies to classes, enum types, global/module constants, and optionally to public API names. This is a project-level decision, not a universal rule. Within a project, follow the adopted scheme.
 
 ## 6. Column alignment
 
@@ -210,7 +210,7 @@ class AnimBuilder
 **Sentence case, no trailing period** in short single-line comments:
 
 ```c
-// Camera-yaw-driven compass strip — top-level HUD for the whole mission
+// Kill feed in the top-right corner — top-level HUD for the whole mission
 ```
 
 **Language is English.** In comments, identifiers, and any string literals in code.
@@ -266,15 +266,15 @@ Any string a player can read goes through a localization key, not a literal. Key
 
 ```c
 // bad — literal reaches the screen
-m_Label.SetText("Compass calibrated");
+m_Label.SetText("Vehicle locked");
 
 // good — key
-m_Label.SetText("#STR_UIB_COMPASS_CALIBRATED");
+m_Label.SetText("#STR_HUD_VEHICLE_LOCKED");
 ```
 
 ```
 -- in a layout, the same rule applies to `text`
-text "#STR_UIB_COMPASS_TITLE"
+text "#STR_HUD_KILL_FEED_TITLE"
 ```
 
 This is the one exception to "string literals are English" in section 8: that rule governs internal strings — log lines, class names, config values, debug output — which stay literal English and never take a key. The split is by audience, not by language: if a player sees it, it is a key.

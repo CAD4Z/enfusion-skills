@@ -1,0 +1,9 @@
+#!/bin/sh
+# What a commit has to pass before it is made; CI runs the same checks over the whole tree.
+# Turned on once per clone with: git config core.hooksPath .githooks
+node scripts/check-text.mjs --staged || exit 1
+
+# A manifest or a skill's frontmatter changed: both routes out must still carry every skill.
+if git diff --cached --name-only | grep -q -E '^\.claude-plugin/|^skills/[^/]+/(SKILL\.md|agents/openai\.yaml)$'; then
+  node scripts/check-routes.mjs || exit 1
+fi
