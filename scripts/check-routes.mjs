@@ -27,9 +27,10 @@ function main() {
     }
   }
 
-  // The installer route: every skill folder has to appear in what the installer lists.
+  // The installer route: every skill folder has to appear in what the installer lists. The listing
+  // comes coloured in a terminal that claims colour, so its escape codes go before the names are matched.
   const installer = run('npx -y skills@latest add . --list');
-  const listing = `${installer.stdout}${installer.stderr}`;
+  const listing = `${installer.stdout}${installer.stderr}`.replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '');
   if (installer.status !== 0) {
     process.stdout.write(listing);
     failed = true;
