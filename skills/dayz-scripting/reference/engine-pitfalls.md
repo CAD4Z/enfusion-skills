@@ -450,8 +450,11 @@ The same applies to `.styles` and `.imageset` entries in `CfgMods` — for the r
 
 ## 16. A mod's block in an entity's saved record
 
-**Symptom:** after a game update, values a mod appends to an entity's record come back wrong or fail to load, though nothing in the mod changed.
+**Symptom:** after a game update, values a mod keeps in a character's record are gone after its first load, though nothing in the mod changed; the log carries a vanilla line such as `---- failed to load PlayerStats ----`.
 
-**Cause:** vanilla reads its own part of the record first, and a field it adds is not always behind a version check — `PlayerBase.OnStoreLoad` reads its thermal-bias float on every record, including those saved before the float existed. On such a record vanilla consumes the first bytes of whatever was appended after it, and every read past that point is shifted.
+**Cause:** the record is read in the order it was written, and a read of another type than was written there fails. Vanilla reads its part first. When an update misreads its own older records — a field read without a version check, or a layout registered under the wrong version (`PCOHandlerStats.GetPCO` takes the highest registered at or below the record's) — its `OnStoreLoad` returns false and nothing after its part is read. The character loads with what was read before the failure, and its next save writes the record afresh: whatever came after vanilla's part is lost for good.
 
-**Safe pattern:** open the block with a marker and a block version, written first and read first. A marker that does not match means "no block here": keep the defaults and stop reading. The entity still loads — with a `Scripted variables corrupted` warning for the unread rest — and its next save writes the block whole again.
+**Safe pattern:**
+- Open the block with a marker and a block version, written first and read first. A marker that does not match means "no block here": keep the defaults and stop reading. The entity loads with a `Scripted variables corrupted` warning for the unread rest, and its next save writes the block whole again.
+- Weigh where the block sits. Appended after vanilla's part, it is lost whenever that part fails to read. Written before it, from an override on `DayZPlayerImplement`, it survives that failure — and a misread of the block then misaligns everything vanilla reads after it.
+- Mend an update's misread of older records in a mod, under the define the game sets for that version alone (`DAYZ_<major>_<minor>`): register the layout the update dropped, or guard the new read by `version`. The patch retires itself with the next update.

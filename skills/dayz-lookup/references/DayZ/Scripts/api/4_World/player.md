@@ -110,7 +110,7 @@ SetActionsRemoteTarget(out TInputActionMap map) // actions on the target player
 
 ### PlayerStats
 
-Stats container. Versioned via PCO: `PlayerStatsPCO_current` extends `PlayerStatsPCO_v130`.
+Stats container. Versioned via PCO: `PlayerStatsPCO_current` extends `PlayerStatsPCO_v130`. `PCOHandlerStats.GetPCO(version)` takes the highest registered layout at or below a record's version; the registered ones are `v100`, `v101` and `current`.
 
 | Stat | Type | Range | Initial | Sync |
 |------|-----|----------|-----------|------|
