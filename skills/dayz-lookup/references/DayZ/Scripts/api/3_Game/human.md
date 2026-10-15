@@ -11,6 +11,7 @@ Player input interface. Access: `human.GetInputController()`. All methods are `p
 | `SetDisabled(state)` | `void` | Enable/disable controller |
 | `GetMovement(out speed, out localDir)` | `void` | `speed`: 0=idle, 1=walk, 2=run, 3=sprint. `localDir` is normalized |
 | `GetHeadingAngle()` | `float` | Camera heading angle (rad), `-PI..PI` |
+| `SetErectSpeedLimit(on, maxSpeed)` / `SetCrouchSpeedLimit` / `SetProneSpeedLimit` | `void` | Cap the speed in a stance at a `DayZPlayerConstants.MOVEMENTIDX_*` (`IDLE` holds the player in place); `false` lifts the cap. Read back with `Get*SpeedLimit()` |
 
 #### Aiming
 
@@ -162,7 +163,7 @@ Access to the item in hands. Source: `humanitems.c`
 
 | Method | Description |
 |--------|-------------|
-| `OnItemInHandsChanged(instant)` | Item in hands changed |
+| `OnItemInHandsChanged(instant, changeAnimationInstance = true)` | Item in hands changed |
 | `ResetWeaponInHands()` | Reset weapon |
 | `HideItemInHands()` / `IsItemInHandsHidden()` | Hide/check |
 | `IsItemInHandsWeapon()` | Item is a weapon |

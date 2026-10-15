@@ -106,11 +106,11 @@ SetActionsRemoteTarget(out TInputActionMap map) // actions on the target player
 
 ### Persistence
 
-`OnStoreSave/OnStoreLoad` save: stats, modifiers, agents, symptoms, bleeding, stomach, broken legs, arrows. Versioned via `GAME_STORAGE_VERSION`.
+`OnStoreSave/OnStoreLoad` save: stats, modifiers, agents, symptoms, bleeding, stomach, broken legs, arrows, and the thermal-bias resistance (`ThermalBiasHandler`) last. Versioned via `GAME_STORAGE_VERSION` — except that last value, which is read from every record whatever its version.
 
 ### PlayerStats
 
-Stats container. Versioned via PCO: `PlayerStatsPCO_current` extends `PlayerStatsPCO_v115`.
+Stats container. Versioned via PCO: `PlayerStatsPCO_current` extends `PlayerStatsPCO_v130`.
 
 | Stat | Type | Range | Initial | Sync |
 |------|-----|----------|-----------|------|
@@ -125,6 +125,7 @@ Stats container. Versioned via PCO: `PlayerStatsPCO_current` extends `PlayerStat
 | `BLOODTYPE` | int | 0..128 | random | No |
 | `TOXICITY` | float | 0..100 | 0 | No |
 | `HEATBUFFER` | float | -30..30 | 0 | Yes |
+| `THERMAL_BIAS` | float | -1..1 | 0 | No |
 
 `Blood` and `Health` are not PlayerStats but `DamageSystem` zones: `GetHealth("", "Blood")`.
 

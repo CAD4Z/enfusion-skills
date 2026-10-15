@@ -35,7 +35,7 @@ Five limits of the language and the engine. The compiler accepts every violation
 |------|------|
 | `reference/memory-refs.md` | `ref`, `autoptr`, `new`, destructors, or any question of who owns what |
 | `reference/modded-classes.md` | any `modded class` — super chains, private access, modded constants, modded vs plain inheritance |
-| `reference/engine-pitfalls.md` | a segfault, a compiler error pointing at the wrong file, or an unexplained runtime crash |
+| `reference/engine-pitfalls.md` | a segfault, a compiler error pointing at the wrong file, an unexplained runtime crash, or a value saved in an entity's record (`OnStoreSave` / `OnStoreLoad`) |
 | `reference/language-rules.md` | `notnull`, `out` / `inout`, `foreach`, `switch`, overloading, index operators, `auto` |
 | `reference/code-style.md` | formatting the contract above leaves open — column alignment, blank lines, doxygen shape |
 

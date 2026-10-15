@@ -104,11 +104,8 @@ Info about a mod/DLC. Proto native. Source: `modinfo.c`
 | `GetDefault()` | `bool` | Default mod |
 | `GetIsDLC()` | `bool` | Is DLC |
 | `GetIsOwned()` | `bool` | Whether the player owns it |
+| `GetDLCID()` | `EDLCId` | Which DLC the entry is — `FROSTLINE`, `BADLANDS`; `UNKNOWN` when it is none |
 | `GoToStore()` | `void` | Open the store |
-
-#### Static
-
-`GetDLCImage(name)` — texture by DLC name (`"badlands"`, `"frostline"`, etc.)
 
 ### ObjectSpawnerHandler
 

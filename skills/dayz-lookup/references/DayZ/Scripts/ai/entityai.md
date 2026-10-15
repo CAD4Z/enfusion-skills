@@ -42,6 +42,7 @@ EEInit() — after the entity has been created by the engine
 #### CE (Central Economy) events
 
 - `EEOnCECreate()` — the entity has been created by the central economy system
+- `OnCEIterate(float currentTime, float elapsedTime)` — the central economy's pass over the entity (server). Call super first: it advances `ProcessVariables(elapsedTime)` and construction decay. This is the override point for per-pass work — `OnCEUpdate()` is no longer called, so code there never runs
 - `AfterStoreLoad()` — loaded from the DB (after all child entities have been loaded)
 - `EEOnAfterLoad()` — link restoration (for example, electrical connections)
 

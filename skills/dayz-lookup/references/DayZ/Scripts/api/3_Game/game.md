@@ -1,6 +1,6 @@
 Main game class and world management. Inheritance: `Game` (2_GameLib) → `CGame` → `DayZGame`. Sources: `global/game.c`, `dayzgame.c`
 
-Global instance: `g_Game`. Constant: `GAME_STORAGE_VERSION = 142`.
+Global instance: `g_Game`. Constant: `GAME_STORAGE_VERSION = 144`.
 
 ### CGame
 
@@ -205,7 +205,7 @@ Game world management. Access: `g_Game.GetWorld()`. Source: `global/world.c`
 | Method | Description |
 |--------|-------------|
 | `GetAIWorld()` | `AIWorld` object |
-| `UpdatePathgraphDoorByAnimationSourceName(building, animSource)` | Update navmesh for a door |
+| `UpdatePathgraphEntityState(object)` | Update the navmesh for an object's current state — a door opened or closed, a part shown or hidden |
 | `MarkObjectForPathgraphUpdate(object)` | Mark an object for navmesh recalculation |
 
 #### Sound and materials (proto native)
@@ -220,3 +220,4 @@ Game world management. Access: `g_Game.GetWorld()`. Source: `global/world.c`
 | Method | Description |
 |--------|-------------|
 | `GetPlayerList(out array)` | List of players |
+| `GetThirdPersonViewMode()` | Third-person view the server allows: `ThirdPersonMode.DISABLED`, `ENABLED`, `VEHICLES_ONLY` |

@@ -53,8 +53,6 @@ Each operation has 4 variants by `InventoryMode`:
 | Operation | Description |
 |-----------|-------------|
 | `TakeEntityToInventory(mode, flags, item)` | Take into inventory |
-| `TakeEntityToCargo(mode, item)` | Take into cargo |
-| `TakeEntityAsAttachment(mode, item)` | Take as attachment |
 | `TakeEntityToTargetInventory(mode, target, flags, item)` | Move to target inventory |
 | `TakeEntityToTargetCargo(mode, target, item)` | Into target cargo |
 | `TakeEntityToTargetAttachment(mode, target, item)` | As target attachment |

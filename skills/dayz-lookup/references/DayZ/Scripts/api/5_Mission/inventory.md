@@ -103,7 +103,7 @@ Nesting ordering: constants `SORT_ATTACHMENTS_OWN = 1`, `SORT_CARGO_OWN = 2`, `S
 | Class | Layout variants | Role |
 |-------|-----------------|------|
 | `Icon : LayoutHolder` | `IconXbox/Narrow/Medium/Wide` | One item in a cargo grid (image + quantity + temperature) |
-| `SlotsIcon : LayoutHolder` | (no layout, root passed in externally) | One attachment slot (with a ghost icon when empty) |
+| `SlotsIcon : SlotsIconBase` | (no layout, root passed in externally) | One attachment slot (with a ghost icon when empty). `SlotsIconBase : LayoutHolder` carries the slot logic, shared with `GenericIconBase` |
 | `CargoContainer : Container` | `CargoContainerXbox/Narrow/Medium/Wide` | Grid of `Icon`s for one cargo container |
 | `CargoContainerRow : LayoutHolder` | `CargoContainerRowXbox/Narrow/Medium/Wide` | One row of `CargoContainer` (lazy-init for virtualization) |
 | `SlotsContainer : Container` | `InventorySlotsContainerXbox/...` | Group of `SlotsIcon`s |

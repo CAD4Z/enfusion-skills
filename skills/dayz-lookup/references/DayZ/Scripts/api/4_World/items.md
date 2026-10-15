@@ -41,7 +41,7 @@ override void SetActions()
 }
 ```
 
-`SetActionAnimOverrides()` — overrides action animations for a specific item type.
+`SetActionAnimOverrides()` — overrides action animations for a specific item type: inside it, `OverrideActionAnimation(action, commandUID, stanceMask, commandUIDProne)`. Both live on `EntityAI`, so a building or other non-item entity overrides them the same way.
 
 #### Inventory checks (overridable)
 

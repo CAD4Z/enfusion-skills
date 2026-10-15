@@ -24,7 +24,6 @@ MissionBaseWorld (3_Game)
         ├── MissionServer        — server game mission
         ├── MissionGameplay      — client game mission
         ├── MissionMainMenu      — client main menu
-        ├── MissionBenchmark     — offline benchmark (extends MissionGameplay)
         └── MissionDummy         — stub (NO_GUI/empty path)
 ```
 
@@ -268,16 +267,6 @@ Game main menu. On `OnInit` creates the intro scene (`DayZIntroScenePC`/`DayZInt
 | `m_NoCutscene` | Skip intro (path contains `NoCutscene`) |
 
 Key points: `OnUpdate` calls `m_IntroScenePC.Update()`, `Reset()` recreates the scene, `OnMenuEnter(menu_id)` caches the ref to `CreditsMenu`. Submenu details — see [mainmenu.md](mainmenu.md).
-
----
-
-### MissionBenchmark
-
-```c
-class MissionBenchmark extends MissionGameplay
-```
-
-Offline benchmark: a series of `BenchmarkLocation`s (position + look-at + camera speed) through which the camera flies via `BenchmarkConfig`. Outputs FPS metrics to RPT/CSV. Launched via CLI parameter; not used in gameplay.
 
 ---
 

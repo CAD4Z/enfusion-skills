@@ -1,26 +1,28 @@
-`4_World` — construction. Sources: `entities/itembase/basebuildingbase.c`, `classes/basebuilding/construction.c`
+`4_World` — construction. Sources: `entities/itembase/basebuildingbase.c`, `classes/constructionbase.c`, `classes/basebuilding/construction.c`
 
 ### Architecture
 
-`BaseBuildingBase extends ItemBase` owns a `Construction` object (`m_Construction`) which manages `ConstructionPart` entries from the config.
+`BaseBuildingBase extends ItemBase` owns a `Construction` (`GetConstruction()`) which manages `ConstructionPart` entries from the config. The build logic — building, dismantling, destroying, the checks and materials below — lives on `ConstructionBase`, which `Construction` extends and `Rebuilding` (the rebuildable houses) shares; `EntityAI.GetConstructionBasic()` reaches the construction of any entity that has one.
 
 ```
 BaseBuildingBase
- └── m_Construction: Construction
+ └── GetConstruction(): Construction : ConstructionBase : ConstructionBasic
       └── map<string, ConstructionPart>  // keyed by part name
 ```
 
 ### ConstructionPart
 
-| Field | Description |
+A part's config data lives on its `ConstructionPartTypeData`, shared by every instance of the type; read it through the part.
+
+| Getter | Description |
 |------|----------|
-| `m_PartName` | Part name |
-| `m_MainPartName` | Category (Level) |
-| `m_Id` | 1–93, used for bit sync |
-| `m_IsBuilt` | Whether it has been built |
-| `m_IsBase` | Base part (first, used when placing) |
-| `m_IsGate` | Gate |
-| `m_RequiredParts` | Dependencies (must already be built) |
+| `GetPartName()` | Part name |
+| `GetMainPartName()` | Category (Level) |
+| `GetId()` | 1–93, used for bit sync |
+| `IsBuilt()` | Whether it has been built |
+| `IsBase()` | Base part (first, used when placing) |
+| `IsGate()` | Gate |
+| `GetRequiredParts()` | Dependencies (must already be built) |
 
 ### Synchronization
 
@@ -51,7 +53,7 @@ CfgVehicles MyFence Construction {
 #### Building (server)
 
 ```
-Construction.BuildPartServer(player, part_name, action_id)
+ConstructionBase.BuildPartServer(player, part_name, action_id)
  1. Reset damage zone health
  2. TakeMaterialsServer() — consume/lock materials
  3. → BaseBuildingBase.OnPartBuiltServer()
@@ -64,7 +66,7 @@ Construction.BuildPartServer(player, part_name, action_id)
 #### Dismantling (server)
 
 ```
-Construction.DismantlePartServer()
+ConstructionBase.DismantlePartServer()
  1. ReceiveMaterialsServer() — return materials to the player
  2. DropNonUsableMaterialsServer() — drop the unusable ones
  3. → BaseBuildingBase.OnPartDismantledServer()
@@ -74,7 +76,7 @@ Construction.DismantlePartServer()
 #### Destruction (server)
 
 ```
-Construction.DestroyPartServer()
+Construction.DestroyPartServer()  // overrides ConstructionBase's
  1. DestroyMaterialsServer() — remove locked materials
  2. → BaseBuildingBase.OnPartDestroyedServer()
      └── DestroyConnectedParts() — cascading destruction of dependents

@@ -38,6 +38,8 @@ DayZ ships its scripts unpacked so modders can read them; this is their intended
 | `P:/scripts/2_gamelib/`, `4_world/`, `5_mission/` | the rest of the engine and game scripts |
 | `P:/gui/layouts/`, `looknfeel/`, `imagesets/`, `fonts/` | vanilla UI assets — property names, slot names, file conventions |
 
+Some extractors put each module's files one folder deeper (`P:/scripts/1_core/DayZ/proto/enwidgets.c`); when a path above misses, glob for the file name under `P:/scripts/`.
+
 Search for the named symbols from stage 2, not for the topic. Verify, supplement, or correct the preliminary answer.
 
 If the `P:` drive is absent, say so in Caveats and answer from stages 1 and 2 — a documented answer flagged as unverified beats a guess.

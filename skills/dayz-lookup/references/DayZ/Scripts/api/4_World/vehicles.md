@@ -1,4 +1,4 @@
-`4_World` — vehicles. CarScript (cars), BoatScript (boats). Sources: `entities/vehicles/`
+`4_World` — vehicles. CarScript (cars), BoatScript (boats), MotorbikeScript (motorbikes). What they share — contact damage, crash sounds, physics history, vital-part checks, the electricity source — lives on their common base `Transport` (3_Game, `vehicles/transport.c`). Sources: `entities/vehicles/`
 
 ### CarScript
 
@@ -16,9 +16,9 @@ Hierarchy: `Car` (C++) → `CarScript`. All cars inherit from `CarScript`.
 #### Simulation loop (`EOnPostSimulate`, every physics tick)
 
 Server, every `CARS_FLUIDS_TICK`:
-1. `CarPartsHealthCheck()` — refresh component health
+1. `PartsHealthCheck()` — refresh component health
 2. Engine-stop checks: ruined, no fuel, health ≤ 0
-3. `CheckVitalItem()` — spark/glow plug
+3. `CheckVitalItemCallback(IsVitalSparkPlug(), SparkPlug.SLOT_ID, this, "EngineStop")` — the same for the glow plug
 4. Leaks while engine runs:
    - Radiator health < 0.5 → coolant leak
    - Tank < DAMAGED → fuel leak
@@ -59,7 +59,8 @@ dmg >= threshold → heavy hit, DamageCrew()
 
 | Method | Description | Default |
 |-------|----------|-------------|
-| `IsVitalCarBattery()` | Battery required | `true` |
+| `NeedElectricitySourceDevice()` | A battery is required (on `Transport`) | `true` |
+| `GetElectricitySourceDevice()` / `GetElectricitySourceDeviceType()` | The attached battery and its type name (`"CarBattery"`, `"TruckBattery"`) — every car overrides both | `null` / `""` |
 | `IsVitalSparkPlug()` | Spark plug required | `true` |
 | `IsVitalGlowPlug()` | Glow plug required | `false` |
 | `IsVitalRadiator()` | Radiator required | `true` |
@@ -94,15 +95,23 @@ dmg >= threshold → heavy hit, DamageCrew()
 | `OnVehicleJumpOutServer(...)` | Damage when jumping out at speed |
 | `DetectFlipped(VehicleFlippedContext)` | Flip detection |
 
-#### Lights
+#### Lights and horn
+
+Both are components the base constructor creates. A car gives them its own data in its constructor:
+
+```
+m_LightsComponent.RegisterLight("Front", new VehicleLightData(new MyCarLightProfileFront()));
+m_LightsComponent.RegisterLight("Rear", new VehicleLightData(new MyCarLightProfileRear()));
+m_HornComponent.RegisterSound(VehicleHornMode.SHORT, "MyCar_Horn_Short_SoundSet");
+m_HornComponent.RegisterSound(VehicleHornMode.LONG, "MyCar_Horn_SoundSet");
+```
+
+A light profile subclasses `VehicleLightProfileFront` or `VehicleLightProfileBrakeAndReverse` and sets brightness, radius, angle and colour fields in its constructor — vanilla's are in `scriptedlightbase/spotlightbase/vehiclelightprofiles/`.
 
 | Method | Description |
 |-------|----------|
-| `CreateFrontLight()` | Override → custom headlight class |
-| `CreateRearLight()` | Override → custom taillight class |
 | `UpdateLights(int gear)` | Refresh state |
 | `OnBeforeLightOn()` | Battery check |
-| `ToggleHeadlights()` | Toggle headlights |
 
 #### Sound
 

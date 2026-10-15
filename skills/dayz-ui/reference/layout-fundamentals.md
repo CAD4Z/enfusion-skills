@@ -42,7 +42,7 @@ Two parallel concepts apply here:
 1. **Script-class inheritance** — the C++/Enforce class chain (declared in engine `enwidgets.c`). Determines what methods a widget exposes to script.
 2. **Layout property groups** — additive sets of layout-file properties (Widget, UIWidget, Text, SpacerWidget, SimpleProgressBarWidget). The engine applies the appropriate groups based on widget type, **independently** of the script-class chain.
 
-The two are not 1:1 — a widget can pick up the Text property group in layouts even though its script class isn't a TextWidget descendant.
+The two are not 1:1. The UIWidget descendants that show text — `ButtonWidget`, `EditBoxWidget` — carry text keys of their own rather than the Text group; `widget-catalog.md` lists them per widget. A key outside a widget's set logs `Unknown keyword/data '<key>' at offset <n>` every time the layout loads.
 
 ### Script-class hierarchy (from engine source)
 
@@ -56,7 +56,9 @@ Widget ─── base for all widgets
 │
 ├── ImageWidget, VideoWidget
 ├── CanvasWidget, MapWidget
-├── ItemPreviewWidget, PlayerPreviewWidget
+├── PreviewWidget
+│   ├── ItemPreviewWidget
+│   └── PlayerPreviewWidget
 ├── RenderTargetWidget, RTTextureWidget
 ├── WorkspaceWidget
 │
@@ -83,7 +85,7 @@ Widget ─── base for all widgets
 
 - `TextWidget` extends `Widget` directly — it is **not** a UIWidget descendant. TextWidget has its own text-content/format API (`SetText`, `SetItalic`, `SetBold`, `SetOutline`, `SetShadow`).
 - `UIWidget` exposes a separate text-styling API (`SetTextColor`, `SetTextOutline`, `SetTextShadow`, `SetTextItalic`, `SetTextBold`) that applies to UI widgets that contain text on top of a background — Button, EditBox, CheckBox, etc. These methods do **not** exist on TextWidget; for a TextWidget, the widget color (`Widget.SetColor`) is the text color.
-- `EditBoxWidget` extends `UIWidget` directly — not `TextWidget`. Its text API is just `GetText()` (returns string) / `SetText(string)`.
+- `EditBoxWidget` extends `UIWidget` directly — not `TextWidget`. Its text API is just `GetText()` (returns string) / `SetText(string)`, and its type size follows its own height.
 - `MultilineEditBoxWidget` extends `TextWidget` (different lineage from `EditBoxWidget`). Its `GetText(out string)` uses an out parameter — not return — and is incompatible with `EditBoxWidget.GetText()`.
 - `SliderWidget` extends `UIWidget` directly — **not** `SimpleProgressBarWidget`. Their progress-bar APIs are similar by coincidence, not inheritance.
 - `ScrollWidget` extends `SpacerBaseWidget`, **not** `SpacerWidget`. ScrollWidget therefore does **not** have `SetContentAlignmentH`/`SetContentAlignmentV`.
@@ -97,7 +99,7 @@ The properties available in `.layout` files are organized into additive groups. 
 |-------|------------|
 | `Widget` (base) | All widgets |
 | `UIWidget` (style + focus navigation) | All UIWidget descendants |
-| `Text` | TextWidget, MultilineTextWidget, RichTextWidget, EditBoxWidget, MultilineEditBoxWidget, HtmlWidget — both pure-text widgets (TextWidget branch) and UIWidget-text widgets (EditBoxWidget) |
+| `Text` | TextWidget and its descendants — MultilineTextWidget, RichTextWidget, HtmlWidget, MultilineEditBoxWidget |
 | `SpacerWidget` | SpacerBaseWidget descendants — WrapSpacerWidget, GridSpacerWidget, ScrollWidget (with caveats — see ScrollWidget) |
 | `SimpleProgressBarWidget` | SimpleProgressBarWidget, ProgressBarWidget, SliderWidget |
 
@@ -244,7 +246,7 @@ Added to widgets that support styles and focus navigation: `PanelWidget`, `Butto
 
 ## 6. Text group
 
-Added to text widgets: `TextWidget`, `MultilineTextWidget`, `RichTextWidget`, `EditBoxWidget`.
+Added to `TextWidget` and its descendants: `MultilineTextWidget`, `RichTextWidget`, `HtmlWidget`, `MultilineEditBoxWidget`. `EditBoxWidget` takes a few of these keys and not the rest — see its entry in `widget-catalog.md`.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|

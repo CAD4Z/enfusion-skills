@@ -194,7 +194,8 @@ CABase
 | `CCTMan(dist, alive)` | Target is Man, not self, facing target | Object position |
 | `CCTSelf` | Player alive | — |
 | `CCTSurface(dist)` | No object (ground) | Cursor position |
-| `CCTWaterSurface(dist)` | Water surface | Player position |
+| `CCTLiquid(liquidMask, dist, verticalReach)` | A liquid the mask allows (`LIQUID_GROUP_DRINKWATER`, `LIQUID_SNOW`, …) — a pond, the sea, a well, a fuel pump | Player position |
+| `CCTCursorInherited(types, dist)` | Cursor object is one of `types` or inherits from one | Player position |
 
 Distance is checked from `player.GetPosition()` and from the head position — stance does not break the check.
 

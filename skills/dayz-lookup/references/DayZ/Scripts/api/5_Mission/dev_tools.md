@@ -26,17 +26,17 @@ The main dev tool. A set of tabs (`ScriptConsoleTabBase`), a hint system with to
 | Method | Description |
 |--------|-------------|
 | `ScriptConsole()` | Hides HUD (`ShowHudPlayer(false)`, `ShowQuickbarPlayer(false)`), notifies `PluginItemDiagnostic.OnScriptMenuOpened(true)` |
-| `Init()` | Creates the layout, registers all tabs via `RegisterTab(new ...)`, restores `m_SelectedTab` from the profile, loads hint JSON |
+| `Init()` | Creates the layout, builds the tab menu from `ScriptConsoleTabRegistry`, restores `m_SelectedTab` from the profile, loads hint JSON |
 | `~ScriptConsole()` | Restores HUD, `EnableAllInputs(true)`, notifies the plugin |
-| `RegisterTab(handler)` | Inserts into `m_TabHandlers : map<Widget, ScriptConsoleTabBase>` and `m_TabHandlersByID`, calls `handler.Init(m_Id++)` |
+| `SelectTabByID(tabId)` | On a tab's first selection spawns its class from the registry, calls `InitializeTab(panel, this, button)` and `RegisterTab` |
+| `RegisterTab(id, handler)` | Inserts into `m_TabHandlersByID`, calls `handler.Init(id)` |
 | `Update(timeslice)` | Hover timer → `HoverSuccess()` → `DisplayHint(GetMessage())` |
 
 #### ScriptConsole fields
 
 | Field | Description |
 |-------|-------------|
-| `m_TabHandlers : map<Widget, ref ScriptConsoleTabBase>` | Button → handler |
-| `m_TabHandlersByID : map<int, ref ScriptConsoleTabBase>` | ID → handler |
+| `m_TabHandlersByID : map<int, ref ScriptConsoleTabBase>` | ID → handler, for the tabs opened so far |
 | `m_SelectedHandler : ScriptConsoleTabBase` | Currently active tab |
 | `m_JsonData : JsonHintsData` | Hint bindings (widget hash → text) |
 | `m_MarkedEntities : static array<ref MapMarker>` | Shared set of markers on the debug map |
@@ -44,20 +44,20 @@ The main dev tool. A set of tabs (`ScriptConsoleTabBase`), a hint system with to
 
 #### Tabs
 
-Registered in `Init()` in a fixed order:
+Listed in `ScriptConsoleTabRegistry.InitializeRegistry()` as `Register(id, displayName, panelWidgetName, tabClass)`, ids from `ScriptConsoleTabID`:
 
 | Tab | Class | Purpose |
 |-----|-------|---------|
-| **Items** | `ScriptConsoleItemsTab` | Spawn items into the world/inventory/hands, categories, loot presets, draw-in-world |
-| **Configs** | `ScriptConsoleConfigTab` | Hierarchical config viewer (classes + variables), dump-param |
-| **EnScript** | `ScriptConsoleEnfScriptTab` | Execute EnScript on the client (`CallFunction`) |
-| **EnScriptServer** | `ScriptConsoleEnfScriptServerTab` | Same, but on the server (via RPC) |
 | **General** | `ScriptConsoleGeneralTab` | Debug map, teleport by coordinates, time slider, toggle diagnostics/logs, list of other players |
-| **Output** | `ScriptConsoleOutputTab` | Client console logs (`Debug.ClearLogs`, auto-scroll) |
-| **Vicinity** | `ScriptConsoleVicinityTab` | List of objects around the player with context menu |
-| **Sounds** | `ScriptConsoleSoundsTab` | Sound event debug, spawn/play soundsets, map |
-| **Weather** | `ScriptConsoleWeatherTab` | Fog/overcast/rain/wind sliders with interpolation and duration |
+| **Items** | `ScriptConsoleItemsTab` | Spawn items into the world/inventory/hands, categories, loot presets, draw-in-world |
 | **Camera** | `ScriptConsoleCameraTab` | FOV/focus/blur/DOF through `ScriptConsoleSelector` (sliders) |
+| **Configs** | `ScriptConsoleConfigTab` | Hierarchical config viewer (classes + variables), dump-param |
+| **Prints** | `ScriptConsoleOutputTab` | Client console logs (`Debug.ClearLogs`, auto-scroll) |
+| **EnfScript Client** | `ScriptConsoleEnfScriptTab` | Execute EnScript on the client (`CallFunction`) |
+| **EnfScript Server** | `ScriptConsoleEnfScriptServerTab` | Same, but on the server (via RPC) |
+| **Sounds** | `ScriptConsoleSoundsTab` | Sound event debug, spawn/play soundsets, map |
+| **Vicinity** | `ScriptConsoleVicinityTab` | List of objects around the player with context menu |
+| **Weather** | `ScriptConsoleWeatherTab` | Fog/overcast/rain/wind sliders with interpolation and duration; sandstorm start/stop |
 
 Server-side-only dedicated build: Sounds/Camera tabs are disabled by the condition `!g_Game.IsDedicatedServer()`.
 
@@ -71,7 +71,7 @@ Base class for a tab. Subclasses implement the necessary overrides:
 
 | Field | Description |
 |-------|-------------|
-| `m_Id : int` | Auto-incremented ID (assigned by `RegisterTab`) |
+| `m_Id : int` | Registry ID (`ScriptConsoleTabID`), given by `RegisterTab` |
 | `m_IsSelected : bool` | Active tab |
 | `m_IsShiftDown : bool` | Shift state for multi-select |
 | `m_ScriptConsole : ScriptConsole` | Parent |
@@ -292,6 +292,6 @@ All state (which tab, checkboxes, presets) lives in `PluginConfigDebugProfile` a
 
 ### Extension
 
-- **New ScriptConsole tab**: subclass `ScriptConsoleTabBase`, register in `ScriptConsole.Init()` via `RegisterTab(new MyTab(root, this, button))`. The button must exist in the layout.
+- **New ScriptConsole tab**: subclass `ScriptConsoleTabBase` and set it up in `InitializeTab(root, console, button, parent)` — the console spawns tabs from their typename, so the constructor takes no arguments. Register it from a `modded class ScriptConsoleTabRegistry` whose `InitializeRegistry()` calls super and then `Register(id, name, panelWidgetName, MyTab)` with an id past `ScriptConsoleTabID.COUNT`. The panel widget of that name must exist in the console layout.
 - **New SceneEditor popup**: subclass `UIPopupScript`, add to `m_Popups` in `Init()`, declare a new `POPUP_ID_*` constant.
 - **Hint for a widget**: hover in edit mode (Shift?) → enter text → Ok. Saved into `$mission:script_console_hints.json`.

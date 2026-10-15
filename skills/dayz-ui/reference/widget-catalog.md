@@ -162,7 +162,7 @@ Combined example:
 
 Single-line text input field.
 
-**Inherits:** `Widget → UIWidget → EditBoxWidget`. Script-class chain goes through UIWidget directly — **not** through TextWidget. Layout-property groups: Widget + UIWidget + Text (the Text property group is applied at layout level despite the absence of TextWidget in the chain).
+**Inherits:** `Widget → UIWidget → EditBoxWidget`. Script-class chain goes through UIWidget directly — **not** through TextWidget. Layout keys: Widget + UIWidget, plus its own text keys — `text`, `font`, `"text color"`, `"bold text"`, `"exact text"`, `"text valign"`, `"limit visible"`. The type size follows the widget's height: size the box to the type and centre it in its slot. `text_proportion` is not one of its keys.
 **Script class:** `EditBoxWidget` — methods: `proto string GetText()` (returns the value), `proto native void SetText(string str)` (no `immedUpdate` parameter).
 
 ### MultilineEditBoxWidget
@@ -363,14 +363,18 @@ Render texture — can be used as a source for other widgets via `ImageWidget.Se
 
 ## 3D previews
 
-3D widgets for model previewing. Have a similar API for controlling model orientation and position.
+3D widgets for model previewing. Both descend from `PreviewWidget`, which holds the model transform they share: `SetModelOrientation`, `GetModelOrientation`, `SetModelPosition`, `GetModelPosition`.
+
+`PreviewWidget.ApplyToCamera(int cam)` puts the preview's view on camera `cam`. The global `ProjectWorldToViewport(vector posWS, float w, float h, int cam)` and `ProjectViewportToWorld(float x, float y, float w, float h, out vector dir, int cam)` then convert between that view and a `w`×`h` viewport — a point on the previewed model to a pixel of the widget, and back to a ray. Vanilla scripts declare these and call none of them; confirm the mapping in a run before building on it.
+
+A particle attached to a previewed entity renders in the preview too. `EffectParticle.DisableParticleInUI(true)` keeps it out of previews and leaves it in the world.
 
 ### ItemPreviewWidget
 
 3D item model preview.
 
-**Inherits:** Widget
-**Script class:** `ItemPreviewWidget` — methods: `SetItem`, `GetItem`, `GetView`, `SetView`, `SetModelOrientation`, `GetModelOrientation`, `SetModelPosition`, `GetModelPosition`, `SetForceFlipEnable`, `SetForceFlip`.
+**Inherits:** `Widget → PreviewWidget → ItemPreviewWidget`
+**Script class:** `ItemPreviewWidget` — methods: `SetItem`, `GetItem`, `GetView`, `SetView`, `SetForceFlipEnable`, `SetForceFlip`, and the transform of `PreviewWidget`.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -383,8 +387,8 @@ Render texture — can be used as a source for other widgets via `ImageWidget.Se
 
 3D character model preview. Controlled only from script — no layout properties.
 
-**Inherits:** Widget
-**Script class:** `PlayerPreviewWidget` — methods: `UpdateItemInHands`, `SetPlayer`, `GetDummyPlayer`, `Refresh`, `SetModelOrientation`, `GetModelOrientation`, `SetModelPosition`, `GetModelPosition`.
+**Inherits:** `Widget → PreviewWidget → PlayerPreviewWidget`
+**Script class:** `PlayerPreviewWidget` — methods: `UpdateItemInHands`, `SetPlayer`, `GetDummyPlayer`, `Refresh`, and the transform of `PreviewWidget`.
 
 ---
 

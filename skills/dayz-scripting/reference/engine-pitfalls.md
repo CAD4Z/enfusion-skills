@@ -267,6 +267,8 @@ void Init()
 }
 ```
 
+Work that only shows something — particles, lights, sounds, widgets — checks `!g_Game.IsHeadlessOrDedicatedServer()`. A headless client runs the client's scripts with no renderer, and `!IsDedicatedServer()` alone has it build effects nobody sees.
+
 See `SKILL.md` for the general rule.
 
 ---
@@ -282,6 +284,7 @@ See `SKILL.md` for the general rule.
 - If the location looks suspicious — search for the class/variable name from the error text **across the entire project**, not just in the indicated file.
 - Verify that all required addons are loaded and available at compile time.
 - Look for name collisions across files — variables/classes with the same name in different scopes.
+- An error naming a script that is no longer in the source — usually in the packer's lower-case spelling, with `Previously declared here` pointing at the live file — comes from a stale pbo. Under `-filePatching` the game compiles the packed files alongside the loose ones, so a file deleted or renamed in the source keeps compiling until its pbo is rebuilt.
 
 This isn't a bug you can "fix" with a code pattern — it's a quirk of the compiler that you need to know about and account for when debugging.
 
@@ -442,3 +445,13 @@ The same applies to `.styles` and `.imageset` entries in `CfgMods` — for the r
 - **Verify the sender.** `OnRPC` hands you a `PlayerIdentity`; whether that player is in the session's own online table is a separate question, and a handler that never asks acts on identities it has already torn down.
 - **Throttle per player**, dropping the stamp where the online entry is dropped, so a reconnecting player is not held by a stamp from their last session.
 - **Refuse a no-op before the write.** A setter that reports "changed" for a value that already read that way runs the whole write-and-notify fan-out for nothing.
+
+---
+
+## 16. A mod's block in an entity's saved record
+
+**Symptom:** after a game update, values a mod appends to an entity's record come back wrong or fail to load, though nothing in the mod changed.
+
+**Cause:** vanilla reads its own part of the record first, and a field it adds is not always behind a version check — `PlayerBase.OnStoreLoad` reads its thermal-bias float on every record, including those saved before the float existed. On such a record vanilla consumes the first bytes of whatever was appended after it, and every read past that point is shifted.
+
+**Safe pattern:** open the block with a marker and a block version, written first and read first. A marker that does not match means "no block here": keep the defaults and stop reading. The entity still loads — with a `Scripted variables corrupted` warning for the unread rest — and its next save writes the block whole again.
