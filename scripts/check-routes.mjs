@@ -13,6 +13,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import process from 'node:process';
 
+// Warnings the strict validation raises about this repository's layout on purpose. The root CLAUDE.md
+// governs work on the repository and is meant to stay out of the plugin's context.
+const ACCEPTED_WARNINGS = [/^root: CLAUDE\.md at the plugin root is not loaded as project context\./];
+
 function main() {
   let failed = false;
 
@@ -21,7 +25,7 @@ function main() {
     process.stderr.write('check-routes: claude not found, plugin validation skipped\n');
   } else {
     const claude = run('claude plugin validate . --strict');
-    if (claude.status !== 0) {
+    if (claude.status !== 0 && !acceptedOnly(claude)) {
       process.stdout.write(`${claude.stdout}${claude.stderr}`);
       failed = true;
     }
@@ -53,6 +57,28 @@ function main() {
   }
 
   process.stdout.write('check-routes: plugin and installer carry every skill\n');
+}
+
+/**
+ * Whether a failed strict validation failed on accepted warnings alone: the plain validation, which
+ * fails on errors only, has to pass, and every warning in the part of the output that decides the
+ * result has to be one of ACCEPTED_WARNINGS. The plugin directory checks printed after that part do
+ * not decide the result.
+ *
+ * @param {import('node:child_process').SpawnSyncReturns<string>} strict
+ */
+function acceptedOnly(strict) {
+  if (run('claude plugin validate .').status !== 0) {
+    return false;
+  }
+
+  const deciding = `${strict.stdout}${strict.stderr}`.split('Plugin directory checks')[0];
+  const warnings = [...deciding.matchAll(/❯\s*(.+)/g)].map((match) => match[1].trim());
+
+  return (
+    warnings.length > 0 &&
+    warnings.every((text) => ACCEPTED_WARNINGS.some((pattern) => pattern.test(text)))
+  );
 }
 
 /**
