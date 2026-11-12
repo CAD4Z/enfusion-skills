@@ -46,7 +46,7 @@ The **Runtime** axis reviews against the catalogued DayZ failure modes. Those ca
 
 | Invoke this skill | Then read, inside it | Covers |
 |---|---|---|
-| `dayz-scripting` | `reference/engine-pitfalls.md` | segfaults, compiler quirks, `delete` on entities, load-time `IsClient`/`IsServer`, slow engine APIs, trusting client data, paths that die in the PBO |
+| `dayz-scripting` | `reference/engine-pitfalls.md` | segfaults, compiler quirks, `delete` on entities, load-time `IsClient`/`IsServer`, slow engine APIs, trusting client data, what one client command costs, paths that die in the PBO |
 | `dayz-ui` | `reference/ui-pitfalls.md` | unpaired acquisitions, missing `Unlink`, wrong call category, unremoved repeating callbacks, unchecked `FindAnyWidget`, unregistered styles and imagesets |
 | `dayz-scripting` | `reference/modded-classes.md` | broken `super` chains, load-order assumptions on modded constants |
 | `dayz-scripting` | `reference/code-style.md` | localization — user-facing strings behind `#STR_` keys |

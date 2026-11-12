@@ -2,7 +2,7 @@
 
 Catalog of known client-server traffic mistakes in DayZ mods — what an RPC costs, and how that cost fails in game. Every entry follows from engine behaviour read out of the DayZ 1.29 binaries, not from guesswork. Format: symptom → cause → safe pattern → bad/good examples.
 
-Trusting what a client sends and throttling what it can trigger are entries 13 and 15 of `reference/engine-pitfalls.md` in `dayz-scripting`.
+Trusting what a client sends, throttling what it can trigger and bounding what one command costs are entries 13, 15 and 17 of `reference/engine-pitfalls.md` in `dayz-scripting`.
 
 ---
 

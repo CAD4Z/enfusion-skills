@@ -458,3 +458,58 @@ The same applies to `.styles` and `.imageset` entries in `CfgMods` — for the r
 - Open the block with a marker and a block version, written first and read first. A marker that does not match means "no block here": keep the defaults and stop reading. The entity loads with a `Scripted variables corrupted` warning for the unread rest, and its next save writes the block whole again.
 - Weigh where the block sits. Appended after vanilla's part, it is lost whenever that part fails to read. Written before it, from an override on `DayZPlayerImplement`, it survives that failure — and a misread of the block then misaligns everything vanilla reads after it.
 - Mend an update's misread of older records in a mod, under the define the game sets for that version alone (`DAYZ_<major>_<minor>`): register the layout the update dropped, or guard the new read by `version`. The patch retires itself with the next update.
+
+---
+
+## 17. Per-element work over a list a client sent
+
+**Symptom:** the server's frame time spikes when one player acts on a large selection — deleting, moving or toggling a few hundred records at once — and a modified or looping client holds the tick down by repeating the same command.
+
+**Cause:** the handler walks the client's list and, for every element, searches the server's collection linearly — `array.Find`, a `foreach` comparing ids, a `Remove` or `InsertAt` that has to find its index first. That is N × M steps for one command: a thousand ids against a thousand records is a million steps on the game thread. Where the permission check sits inside the loop, a sender with no right to the collection still makes the server walk all of it before every element is refused. A per-player throttle (entry 15) counts commands, not what each one costs, so it lets this through.
+
+**Safe pattern:** one command costs time linear in what it names, and a refusal costs one lookup.
+
+- Check the sender's right to the collection once, before the loop.
+- Bound the list's length on read, at the collection's own ceiling.
+- Index the collection once before the loop — a `map` from id to record — and take each element from the index.
+- Keep "already handled" in a `map`, not in an array searched with `Find`.
+- Remove and insert in one pass at the end, not one `Remove` / `InsertAt` per element.
+
+```c
+// bad — N × M, and a sender who may not edit the group is refused per element
+void HandleDelete(string senderId, MyGroup group, array<int> ids)
+{
+    foreach (int id: ids) {
+        MyRecord record = group.FindRecord(id);    // walks every record
+        if (!record || !group.HasMember(senderId)) {
+            continue;
+        }
+        group.RemoveRecord(record);                // walks again for the index
+    }
+}
+
+// good — refuse first, index once, rebuild once
+void HandleDelete(string senderId, MyGroup group, array<int> ids)
+{
+    if (!group.HasMember(senderId) || ids.Count() > MyGroup.MAX_RECORDS) {
+        return;
+    }
+
+    map<int, bool> named = new map<int, bool>();
+    foreach (int id: ids) {
+        named.Set(id, true);
+    }
+
+    array<ref MyRecord> records = group.GetRecords();
+    array<ref MyRecord> kept    = {};
+    foreach (MyRecord record: records) {
+        if (!named.Contains(record.GetId())) {
+            kept.Insert(record);
+        }
+    }
+
+    group.SetRecords(kept);
+}
+```
+
+The same shape costs the client too: a menu that applies one change to a thousand selected rows by looking each one up freezes the player's frame before the command is even sent.
